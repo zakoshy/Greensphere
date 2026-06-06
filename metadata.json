@@ -1,0 +1,6 @@
+{
+  "name": "Green Sphere",
+  "description": "Green Sphere - One Planet, One Community, One Mission. A global anonymous platform where users report environmental pollution, collaborate with friends, and earn rewards to protect our planet.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
