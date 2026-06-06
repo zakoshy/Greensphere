@@ -52,6 +52,7 @@ interface MainDashboardProps {
 
 type ActiveTab = 
   | 'feed' 
+  | 'conservation'
   | 'explore' 
   | 'map' 
   | 'trending' 
@@ -60,7 +61,7 @@ type ActiveTab =
   | 'stores' 
   | 'stats' 
   | 'notifications' 
-  | 'admin'
+  | 'admin' 
   | 'friends'
   | 'comments'
   | 'profile';
@@ -102,6 +103,13 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState<boolean>(false);
   const [activeReportDetails, setActiveReportDetails] = useState<Report | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  // Environmental Conservation Hub States
+  const [virtualTreeStage, setVirtualTreeStage] = useState<'seed' | 'sprout' | 'sapling' | 'flower' | 'canopy'>('seed');
+  const [waterCount, setWaterCount] = useState<number>(0);
+  const [treeHeight, setTreeHeight] = useState<number>(0);
+  const [pledgesSigned, setPledgesSigned] = useState<string[]>([]);
+  const [carbonOffset, setCarbonOffset] = useState<number>(35); // in kg CO2
 
   // New Report Form state
   const [newImgUrl, setNewImgUrl] = useState<string>('');
@@ -741,6 +749,36 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
             )}
           </button>
 
+          {/* Ecosystem Conservation Hub */}
+          <button
+            onClick={() => setActiveTab('conservation')}
+            title="Conservation & Tree Planting Hub"
+            className={`relative flex flex-col items-center justify-center py-2 px-3 md:px-5 transition-all outline-none cursor-pointer group rounded-xl ${activeTab === 'conservation' ? 'text-emerald-500 bg-emerald-500/5' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-800/10'}`}
+          >
+            <TreeDeciduous className={`w-5.5 h-5.5 transition-transform group-hover:scale-105 ${activeTab === 'conservation' ? 'stroke-[2.5]' : ''}`} />
+            <span className="hidden xl:block text-[9.5px] uppercase font-bold tracking-wider mt-1 select-none">Conservation Hub</span>
+            {activeTab === 'conservation' && (
+              <motion.div layoutId="nav-slide" className="absolute bottom-[-13px] left-0 right-0 h-1 bg-emerald-500 rounded-full" />
+            )}
+            {reports.filter(r => [
+              "Tree Planting & Reforestation", 
+              "Soil & Greenery Conservation", 
+              "Cleanup & Waste Sorting", 
+              "Water Management & Conservation", 
+              "Community Composting & Organic Recycling"
+            ].includes(r.category)).length > 0 && (
+              <span className="absolute top-1 right-2 w-4 h-4 text-[9px] bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold font-mono">
+                {reports.filter(r => [
+                  "Tree Planting & Reforestation", 
+                  "Soil & Greenery Conservation", 
+                  "Cleanup & Waste Sorting", 
+                  "Water Management & Conservation", 
+                  "Community Composting & Organic Recycling"
+                ].includes(r.category)).length}
+              </span>
+            )}
+          </button>
+
           {/* Ecosystem Peers Section */}
           <button
             onClick={() => setActiveTab('friends')}
@@ -864,6 +902,7 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
               <span className="text-[9px] font-bold font-mono tracking-widest text-emerald-650 uppercase block mb-1">Ecowatch Global Node</span>
               <h1 className="text-xl md:text-2xl font-extrabold tracking-tight flex items-center gap-2">
                 {activeTab === 'feed' && "Ecology Alerts Feed"}
+                {activeTab === 'conservation' && "Ecosystem Conservation & Restoration Hub"}
                 {activeTab === 'explore' && "Environmental Filth Filter"}
                 {activeTab === 'map' && "Interactive Pollution Tracker"}
                 {activeTab === 'trending' && "Trending Environmental Topics"}
@@ -879,6 +918,7 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
               </h1>
               <p className="text-xs text-zinc-500 mt-1.5 leading-relaxed max-w-xl">
                 {activeTab === 'feed' && "Real-time anonymous community alerts globally. Explore feeds and support green resolution tags."}
+                {activeTab === 'conservation' && "Sow virtual seeds, track tree planting deeds, browse active circular sorting initiatives, and earn points!"}
                 {activeTab === 'explore' && "Refine, search, and segment reports using country, city, date, and severe indexes."}
                 {activeTab === 'map' && "Vector satellite mapping of community environmental crimes. Click pins to inspect coordinates."}
                 {activeTab === 'trending' && "Active community conversation blocks and highlighted topics."}
@@ -1194,9 +1234,9 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
                   {/* Sidebar Right Column - Fast stats tracker */}
                   <div className="lg:col-span-4 space-y-6">
                     {/* Followed environmental topics */}
-                    <div className="p-5 rounded-2xl bg-zinc-900/40 border border-zinc-800/80">
-                      <h3 className="font-bold text-sm tracking-wide text-white mb-3">Topic Guardianship</h3>
-                      <p className="text-xs text-zinc-500 mb-4Leading-relaxed">Select environmental themes you are tracking closely around your country network.</p>
+                    <div className={`p-5 rounded-2xl transition-all ${isDarkMode ? 'bg-zinc-900/40 border border-zinc-800/80' : 'bg-white border border-slate-200/80 shadow-xs'}`}>
+                      <h3 className={`font-bold text-sm tracking-wide mb-3 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Topic Guardianship</h3>
+                      <p className={`text-xs mb-4 leading-relaxed ${isDarkMode ? 'text-zinc-500' : 'text-slate-500'}`}>Select environmental themes you are tracking closely around your country network.</p>
                       
                       <div className="space-y-2">
                         {['Illegal Dumping', 'Plastic Waste', 'Water Pollution', 'Air Pollution', 'Burning Garbage', 'Deforestation'].map((topic) => {
@@ -1205,7 +1245,13 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
                             <button
                               key={topic}
                               onClick={() => toggleFollowTopic(topic)}
-                              className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${followed ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-transparent text-zinc-400 border-zinc-800/60 hover:border-zinc-700'}`}
+                              className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                                followed 
+                                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
+                                  : isDarkMode 
+                                    ? 'bg-transparent text-zinc-400 border-zinc-800/60 hover:border-zinc-700' 
+                                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                              }`}
                             >
                               <span>{topic}</span>
                               <span className="font-bold">{followed ? 'Following' : 'Follow'}</span>
@@ -1216,20 +1262,22 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
                     </div>
 
                     {/* Simple Statistics list widget */}
-                    <div className="p-5 rounded-2xl bg-zinc-900/40 border border-zinc-800/80">
-                      <h3 className="font-bold text-sm text-white mb-3 flex items-center gap-2"><LineChart className="w-4 h-4 text-emerald-400" /> Hot Alert Sectors</h3>
+                    <div className={`p-5 rounded-2xl transition-all ${isDarkMode ? 'bg-zinc-900/40 border border-zinc-800/80' : 'bg-white border border-slate-200/80 shadow-xs'}`}>
+                      <h3 className={`font-bold text-sm mb-3 flex items-center gap-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
+                        <LineChart className="w-4 h-4 text-emerald-500" /> Hot Alert Sectors
+                      </h3>
                       <div className="space-y-3 pt-1 text-xs">
                         {['Illegal Dumping', 'Plastic Waste', 'Burning Garbage', 'Blocked Drainage'].map((sec, idx) => {
                           const count = reports.filter(r => r.category === sec).length;
                           const percent = Math.min(100, Math.floor((count / reports.length) * 100)) || 0;
                           return (
                             <div key={idx} className="space-y-1">
-                              <div className="flex justify-between text-zinc-400">
-                                <span>{sec}</span>
-                                <span className="font-bold font-mono text-zinc-200">{count} logged</span>
+                              <div className="flex justify-between">
+                                <span className={isDarkMode ? 'text-zinc-400' : 'text-slate-800 font-semibold'}>{sec}</span>
+                                <span className={`font-bold font-mono ${isDarkMode ? 'text-zinc-200' : 'text-slate-900'}`}>{count} logged</span>
                               </div>
-                              <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
-                                <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${percent}%` }} />
+                              <div className={`w-full h-1.5 rounded-full overflow-hidden ${isDarkMode ? 'bg-zinc-800' : 'bg-slate-100'}`}>
+                                <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${percent}%` }} />
                               </div>
                             </div>
                           );
@@ -1237,24 +1285,329 @@ export default function MainDashboard({ initialRole, onExit }: MainDashboardProp
                       </div>
                       <button 
                         onClick={() => setActiveTab('stats')}
-                        className="w-full text-center text-emerald-400 hover:text-white border border-zinc-800 mt-4 py-2 rounded-lg font-bold text-xs bg-zinc-950/40 transition-colors"
+                        className={`w-full text-center mt-4 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer border ${
+                          isDarkMode 
+                            ? 'text-emerald-400 hover:text-white border-zinc-800 bg-zinc-950/40 hover:bg-zinc-900' 
+                            : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 border-slate-200 bg-slate-50'
+                        }`}
                       >
                         Deep Dive Biosphere Stats
                       </button>
                     </div>
 
                     {/* Escalation status quick summary card */}
-                    <div className="p-5 rounded-2xl bg-emerald-950/10 border border-emerald-500/20">
-                      <h3 className="font-bold text-sm text-white mb-3 flex items-center gap-2">🌍 Global Resolution Index</h3>
+                    <div className={`p-5 rounded-2xl transition-all border ${isDarkMode ? 'bg-emerald-950/10 border-emerald-550/20' : 'bg-emerald-50/50 border-emerald-100'}`}>
+                      <h3 className={`font-bold text-sm mb-3 flex items-center gap-2 ${isDarkMode ? 'text-white' : 'text-emerald-900'}`}>🌍 Global Resolution Index</h3>
                       <div className="grid grid-cols-2 gap-4 text-center">
-                        <div className="bg-zinc-900/50 p-3 rounded-lg border border-zinc-800/40">
-                          <span className="text-[10px] text-zinc-500 block">Pending Admin Review</span>
-                          <span className="text-xl font-bold text-white font-mono">{pendingCount}</span>
+                        <div className={`p-3 rounded-lg border ${isDarkMode ? 'bg-zinc-900/50 border-zinc-800/40' : 'bg-white border-slate-100/60 shadow-3xs'}`}>
+                          <span className={`text-[10px] block font-medium ${isDarkMode ? 'text-zinc-500' : 'text-slate-500'}`}>Pending Admin Review</span>
+                          <span className={`text-xl font-bold font-mono ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{pendingCount}</span>
                         </div>
-                        <div className="bg-zinc-900/50 p-3 rounded-lg border border-zinc-800/40">
-                          <span className="text-[10px] text-emerald-500/80 block">Remedied by Authorities</span>
-                          <span className="text-xl font-bold text-emerald-400 font-mono">{resolvedCount}</span>
+                        <div className={`p-3 rounded-lg border ${isDarkMode ? 'bg-zinc-900/50 border-zinc-800/40' : 'bg-white border-slate-110/60 shadow-3xs'}`}>
+                          <span className={`text-[10px] block font-medium ${isDarkMode ? 'text-emerald-505/80' : 'text-emerald-600/80'}`}>Remedied by Authorities</span>
+                          <span className="text-xl font-bold text-emerald-500 font-mono">{resolvedCount}</span>
                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ECOSYSTEM CONSERVATION & RESTORATION HUB */}
+              {activeTab === 'conservation' && (
+                <div className="space-y-6">
+                  {/* Top Stats Overview */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className={`p-5 rounded-2xl border transition-all ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-205 shadow-xs'}`}>
+                      <span className="text-[10px] font-bold font-mono tracking-wider text-emerald-500 uppercase block mb-1">My Sequestration Ledger</span>
+                      <h4 className="text-2xl font-black tracking-tight">{carbonOffset} kg</h4>
+                      <p className="text-zinc-500 text-[11px] mt-1">Est. atmospheric CO2 sequestered from tree plantings and voluntary eco challenges.</p>
+                    </div>
+
+                    <div className={`p-5 rounded-2xl border transition-all ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-205 shadow-xs'}`}>
+                      <span className="text-[10px] font-bold font-mono tracking-wider text-emerald-500 uppercase block mb-1">Active Community Deeds</span>
+                      <h4 className="text-2xl font-black tracking-tight">
+                        {reports.filter(r => [
+                          "Tree Planting & Reforestation", 
+                          "Soil & Greenery Conservation", 
+                          "Cleanup & Waste Sorting", 
+                          "Water Management & Conservation", 
+                          "Community Composting & Organic Recycling"
+                        ].includes(r.category)).length} Verified
+                      </h4>
+                      <p className="text-zinc-500 text-[11px] mt-1">Active positive restoration actions registered in the network database.</p>
+                    </div>
+
+                    <div className={`p-5 rounded-2xl border transition-all ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-205 shadow-xs'}`}>
+                      <span className="text-[10px] font-bold font-mono tracking-wider text-emerald-500 uppercase block mb-1">Active Pledges Enrolled</span>
+                      <h4 className="text-2xl font-black tracking-tight">{pledgesSigned.length} Active</h4>
+                      <p className="text-zinc-500 text-[11px] mt-1">Personal green commitments verified and documented.</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    {/* Left Panel: Gamified Sower & Pledges */}
+                    <div className="lg:col-span-7 space-y-6">
+                      
+                      {/* Interactive Tree Sower */}
+                      <div className={`p-6 rounded-2xl border transition-all relative overflow-hidden flex flex-col justify-between min-h-[380px] ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-200'}`}>
+                        <div className="absolute top-4 right-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 px-3/2 py-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider">
+                          Tree Status: {virtualTreeStage.toUpperCase()}
+                        </div>
+
+                        <div>
+                          <h3 className="font-extrabold text-white text-base">🌱 Gamified Virtual Seed Sower</h3>
+                          <p className="text-xs text-zinc-500 mt-1 max-w-md">Nurture a public digital woodland! Tap & Water to grow your tree and offset carbon in our community simulation ledger.</p>
+                        </div>
+
+                        {/* Interactive Growing Plant SVG */}
+                        <div className="my-8 flex flex-col items-center justify-center relative">
+                          <div className="w-40 h-40 relative flex items-center justify-center border border-zinc-800/10 rounded-full bg-emerald-550/2">
+                            {/* Ambient glowing background */}
+                            <div className="absolute inset-4 rounded-full bg-emerald-500/5 blur-xl animate-pulse" />
+                            
+                            {/* The dynamic plant state vectors */}
+                            <svg className="w-24 h-24 text-emerald-500 drop-shadow-[0_0_15px_rgba(16,185,129,0.3)] z-10" viewBox="0 0 100 100">
+                              {/* Soil underbed */}
+                              <path d="M20,80 Q50,75 80,80 Q50,85 20,80 Z" fill="#78350f" opacity="0.9" />
+
+                              {/* Stage 1: Seed */}
+                              {virtualTreeStage === 'seed' && (
+                                <g>
+                                  <circle cx="50" cy="72" r="6" fill="#f59e0b" className="animate-bounce" />
+                                  <line x1="50" y1="72" x2="50" y2="78" stroke="#f59e0b" strokeWidth="2" />
+                                </g>
+                              )}
+
+                              {/* Stage 2: Sprout */}
+                              {virtualTreeStage === 'sprout' && (
+                                <g>
+                                  <path d="M50,75 Q50,60 54,55 Q56,50 63,48" stroke="#10b981" strokeWidth="3" fill="none" />
+                                  <path d="M63,48 Q55,48 54,55 Z" fill="#34d399" />
+                                  <path d="M50,75 Q48,65 44,60 Q40,57 33,56 M44,60 Q36,60 44,65" fill="#059669" />
+                                </g>
+                              )}
+
+                              {/* Stage 3: Sapling */}
+                              {virtualTreeStage === 'sapling' && (
+                                <g>
+                                  {/* Stem */}
+                                  <path d="M50,75 Q48,50 51,35" stroke="#78350f" strokeWidth="4" fill="none" />
+                                  <path d="M51,35 Q53,24 55,20 Q56,18 64,15" stroke="#10b981" strokeWidth="2.5" fill="none" />
+                                  {/* Leaves */}
+                                  <path d="M64,15 Q55,16 55,20 Z" fill="#34d399" />
+                                  <path d="M50,50 Q65,45 68,38 Q55,42 50,50" fill="#059669" />
+                                  <path d="M49,42 Q30,38 27,29 Q40,33 49,42" fill="#34d399" />
+                                </g>
+                              )}
+
+                              {/* Stage 4: Flowering Tree */}
+                              {virtualTreeStage === 'flower' && (
+                                <g>
+                                  {/* Trunk */}
+                                  <path d="M50,78 Q47,55 50,30" stroke="#78350f" strokeWidth="6" fill="none" />
+                                  {/* Branches */}
+                                  <path d="M50,45 Q68,40 75,30" stroke="#78350f" strokeWidth="4.5" fill="none" />
+                                  <path d="M50,52 Q32,48 24,35" stroke="#78350f" strokeWidth="4.5" fill="none" />
+                                  {/* Green clusters */}
+                                  <circle cx="50" cy="22" r="14" fill="#059669" opacity="0.9" />
+                                  <circle cx="72" cy="28" r="11" fill="#10b981" opacity="0.9" />
+                                  <circle cx="28" cy="32" r="11" fill="#10b981" opacity="0.9" />
+                                  {/* Red Flowers */}
+                                  <circle cx="50" cy="18" r="3.5" fill="#f43f5e" />
+                                  <circle cx="70" cy="26" r="3" fill="#f43f5e" />
+                                  <circle cx="30" cy="30" r="3.5" fill="#f43f5e" />
+                                </g>
+                              )}
+
+                              {/* Stage 5: Massive Canopy */}
+                              {virtualTreeStage === 'canopy' && (
+                                <g>
+                                  {/* Trunk */}
+                                  <path d="M50,78 L50,40" stroke="#78350f" strokeWidth="10" />
+                                  <path d="M46,78 L50,40 M54,78 L50,40" stroke="#78350f" strokeWidth="8" />
+                                  {/* Giant canopy clouds */}
+                                  <path d="M20,40 Q15,25 35,20 Q50,10 65,20 Q85,20 80,40 Q90,55 75,60 L25,60 Q10,55 20,40 Z" fill="#047857" />
+                                  <circle cx="45" cy="25" r="16" fill="#059669" />
+                                  <circle cx="65" cy="30" r="14" fill="#10b981" />
+                                  <circle cx="35" cy="35" r="15" fill="#10b981" />
+                                </g>
+                              )}
+                            </svg>
+                          </div>
+                          
+                          <div className="mt-4 text-center">
+                            <p className="text-xs font-bold font-mono text-zinc-350">Tree Height: <span className="text-emerald-400">{treeHeight} cm</span></p>
+                            <p className="text-[10px] text-zinc-500 mt-0.5">Water Status: {waterCount} times soaked</p>
+                          </div>
+                        </div>
+
+                        {/* Interactive Buttons */}
+                        <div className="flex gap-4">
+                          <button
+                            onClick={() => {
+                              const newWater = waterCount + 1;
+                              const newHeight = treeHeight + Math.floor(Math.random() * 8) + 4;
+                              setWaterCount(newWater);
+                              setTreeHeight(newHeight);
+                              
+                              let nextStage = virtualTreeStage;
+                              if (newWater >= 16) {
+                                nextStage = 'canopy';
+                              } else if (newWater >= 10) {
+                                nextStage = 'flower';
+                              } else if (newWater >= 5) {
+                                nextStage = 'sapling';
+                              } else if (newWater >= 2) {
+                                nextStage = 'sprout';
+                              }
+
+                              if (nextStage !== virtualTreeStage) {
+                                setVirtualTreeStage(nextStage);
+                                setCarbonOffset(prev => prev + 15);
+                                triggerToast(`Congratulations! Your Virtual Tree has grown to stage ${nextStage.toUpperCase()}! Carbon offset sequestered +15kg!`);
+                              } else {
+                                triggerToast(`Slurp! Watered the sapling. Height increased to ${newHeight}cm. (+1kg Carbon offset saved)`);
+                                setCarbonOffset(prev => prev + 1);
+                              }
+                            }}
+                            className="flex-1 py-3 text-xs font-extrabold text-zinc-950 bg-emerald-400 hover:bg-emerald-500 rounded-xl uppercase transition-colors shrink-0 max-w-[250px] mx-auto flex items-center justify-center gap-1.5 shadow-md shadow-emerald-400/10 cursor-pointer"
+                          >
+                            <span>💧 Water Virtual Tree</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setVirtualTreeStage('seed');
+                              setWaterCount(0);
+                              setTreeHeight(0);
+                              triggerToast("Replanted a fresh indigenous sapling in your Virtual Plot!");
+                            }}
+                            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white px-3.5 py-3 rounded-xl text-xs font-bold uppercase transition-all"
+                            title="Reset Plot & Seed Another"
+                          >
+                            Re-sow Seed
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Community Conservation Pledges */}
+                      <div className={`p-5 rounded-2xl border transition-all ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-200'}`}>
+                        <h3 className="font-extrabold text-sm mb-1 text-white">Enroll in Carbon Reduction Challenges</h3>
+                        <p className="text-xs text-zinc-500 mb-4 leading-relaxed">Sign global conservation pledges backed by the National Forest Service to earn instant eco certification scores!</p>
+
+                        <div className="space-y-3">
+                          {[
+                            { id: 'pledge-plastic', title: 'Zero Single-Use Plastic Pledge', desc: 'Avoid plastic bottles, straws, and shopping bags for 30 consecutive days.', points: 15, co2: 5 },
+                            { id: 'pledge-trees', title: 'Forest Canopy Caregiver', desc: 'Plant or physically volunteer to water local saplings twice a week.', points: 30, co2: 12 },
+                            { id: 'pledge-compost', title: 'Composting & Organic Sorting Catalyst', desc: 'Sort or divert 100% of household food waste into local organic gardens.', points: 20, co2: 8 }
+                          ].map((p) => {
+                            const signed = pledgesSigned.includes(p.id);
+                            return (
+                              <div key={p.id} className="p-3.5 rounded-xl border border-zinc-800 bg-zinc-950/40 flex items-center justify-between gap-4 text-xs">
+                                <div className="space-y-1">
+                                  <h4 className="font-extrabold text-zinc-200 flex items-center gap-1.5">{signed ? '✅' : '🌱'} {p.title}</h4>
+                                  <p className="text-zinc-500 text-[11px] leading-normal">{p.desc}</p>
+                                  <div className="flex gap-2 text-[9px] font-mono text-emerald-400 font-bold uppercase mt-1">
+                                    <span>+{p.points} Rep Points</span>
+                                    <span>•</span>
+                                    <span>+{p.co2}kg CO2 Offset/mo</span>
+                                  </div>
+                                </div>
+
+                                <button
+                                  onClick={() => {
+                                    if (signed) return;
+                                    setPledgesSigned(prev => [...prev, p.id]);
+                                    setCarbonOffset(prev => prev + p.co2);
+                                    triggerToast(`Pledge signed: "${p.title}"! Awarded +${p.points} points milestone and increased your offset projection!`);
+                                  }}
+                                  disabled={signed}
+                                  className={`px-3 py-1.5 font-extrabold text-[10px] uppercase rounded-lg transition-all ${
+                                    signed 
+                                      ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 pointer-events-none' 
+                                      : 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400 cursor-pointer'
+                                  }`}
+                                >
+                                  {signed ? 'Enrolled' : 'Sign Pledge'}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                    </div>
+
+                    {/* Right Panel: Restorative Action Feed Spotlights */}
+                    <div className="lg:col-span-5 space-y-6">
+                      {/* Submit CTA */}
+                      <div className="p-5 rounded-2xl bg-linear-to-tr from-emerald-950/30 via-zinc-900/40 to-emerald-900/10 border border-emerald-500/20 text-left space-y-3.5">
+                        <div className="flex items-center gap-2">
+                          <TreeDeciduous className="w-5 h-5 text-emerald-400 shrink-0" />
+                          <h4 className="font-extrabold text-sm text-white">Log Live Protection Sighting Now!</h4>
+                        </div>
+                        <p className="text-xs text-zinc-400 leading-normal">
+                          Did you just plant a tree sapling, clean a local sector, or clear a clogged pipeline? Take a picture, log the precise GPS coordinates and post it in the public feed!
+                        </p>
+                        <div className="bg-zinc-950 p-3 rounded-lg border border-zinc-800 text-[10px] font-mono text-zinc-500 space-y-1">
+                          <p>⭐ Conservation Bonus: <span className="text-emerald-400 font-bold">+25 Reputation Points</span></p>
+                          <p>⭐ AI verification and instant social interaction guaranteed!</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setNewCategory('Tree Planting & Reforestation');
+                            setIsSubmitModalOpen(true);
+                          }}
+                          className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 font-extrabold text-zinc-950 rounded-xl text-xs uppercase cursor-pointer text-center block transition-all animate-pulse"
+                        >
+                          Submit Conservation Photo
+                        </button>
+                      </div>
+
+                      {/* Filtered Positive Feed Spotlights */}
+                      <div className="space-y-4 text-left">
+                        <h4 className="font-bold text-xs font-mono uppercase tracking-widest text-zinc-400">Restoration Action Spotlight</h4>
+                        
+                        {reports.filter(r => [
+                          "Tree Planting & Reforestation", 
+                          "Soil & Greenery Conservation", 
+                          "Cleanup & Waste Sorting", 
+                          "Water Management & Conservation", 
+                          "Community Composting & Organic Recycling"
+                        ].includes(r.category)).length === 0 ? (
+                          <div className="p-6 text-center border border-zinc-800 rounded-2xl">
+                            <p className="text-zinc-500 text-xs font-mono">No active logs present. Be the first to catalog a conservation deed!</p>
+                          </div>
+                        ) : (
+                          reports.filter(r => [
+                            "Tree Planting & Reforestation", 
+                            "Soil & Greenery Conservation", 
+                            "Cleanup & Waste Sorting", 
+                            "Water Management & Conservation", 
+                            "Community Composting & Organic Recycling"
+                          ].includes(r.category)).map((post) => (
+                            <div 
+                              key={post.id}
+                              onClick={() => setActiveReportDetails(post)}
+                              className="bg-zinc-900/40 p-4 rounded-2xl border border-zinc-800/80 cursor-pointer hover:border-emerald-500/20 transition-all flex gap-4 items-start"
+                            >
+                              <div className="w-16 h-16 rounded-xl overflow-hidden bg-zinc-950 shrink-0 relative border border-zinc-800">
+                                <img src={post.image} alt={post.category} className="w-full h-full object-cover" />
+                              </div>
+                              <div className="space-y-1 text-xs">
+                                <span className="text-[9.5px] font-mono text-emerald-400 font-bold uppercase">{post.category}</span>
+                                <h5 className="font-extrabold text-zinc-200 line-clamp-1">{post.description}</h5>
+                                <p className="text-zinc-500 text-[10px] font-mono">{post.city}, {post.country} • Eco Impact: {post.severity}/10</p>
+                                <div className="flex items-center gap-3.5 pt-1.5 text-[10px] text-zinc-400 font-mono">
+                                  <span>👍 {post.likes.length}</span>
+                                  <span>💬 {post.comments.length}</span>
+                                  <span>🔄 {post.shares}</span>
+                                </div>
+                              </div>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </div>
                   </div>

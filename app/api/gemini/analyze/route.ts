@@ -24,8 +24,12 @@ function getAiClient(): GoogleGenAI | null {
 }
 
 export async function POST(req: NextRequest) {
+  let optionalDescription = "";
   try {
-    const { base64Data, mimeType, optionalDescription } = await req.json();
+    const { base64Data, mimeType, optionalDescription: parsedDescription } = await req.json();
+    if (parsedDescription) {
+      optionalDescription = parsedDescription;
+    }
 
     if (!base64Data) {
       return NextResponse.json({ error: "No image base64 data provided" }, { status: 400 });
@@ -53,12 +57,17 @@ export async function POST(req: NextRequest) {
     };
 
     const textPart = {
-      text: `You are an expert AI environmental safety inspector working for EcoWatch. 
-      Analyze the uploaded environmental pollution image and metadata context ("${optionalDescription || 'No description provided'}").
-      Identify the pollution category. Categorize ONLY into one of these: 
-      'Plastic Waste', 'Illegal Dumping', 'Blocked Drainage', 'Air Pollution', 'Water Pollution', 'Deforestation', 'Burning Garbage', 'Construction Waste', 'Dead Animals'.
-      Calculate a severity score from 1 (minor debris) to 10 (ecological catastrophe). 
-      Formulate a detailed Suggested Corrective Action, Environmental Impact, Confidence Score (50-100), and Recommend the Local Authority to Contact.`
+      text: `You are an expert AI environmental safety and conservation inspector working for EcoWatch. 
+      Analyze the uploaded environmental pollution or conservation image and metadata context ("${optionalDescription || 'No description provided'}").
+      Identify the category. Categorize ONLY into one of these: 
+      Hazardous/Pollution: 'Plastic Waste', 'Illegal Dumping', 'Blocked Drainage', 'Air Pollution', 'Water Pollution', 'Deforestation', 'Burning Garbage', 'Construction Waste', 'Dead Animals'
+      Conservation/Restoration: 'Tree Planting & Reforestation', 'Soil & Greenery Conservation', 'Cleanup & Waste Sorting', 'Water Management & Conservation', 'Community Composting & Organic Recycling'
+      
+      Calculate a score from 1 to 10:
+      - For hazardous categories: this is a Severity Score (1 is minor debris, 10 is disaster).
+      - For positive conservation categories: this is an Eco-Restoration Impact Score (1 is single flower seed, 10 is massive communal tree planting / forest restoration).
+      
+      Formulate a detailed Suggested Action (or nurturing instructions for conservation), Environmental Impact (positive feedback for conservation or distress consequence for hazards), Confidence Score (50-100), and Recommend the Local Authority/Conserving Body to partner with.`
     };
 
     const response = await ai.models.generateContent({
@@ -71,27 +80,27 @@ export async function POST(req: NextRequest) {
           properties: {
             category: {
               type: Type.STRING,
-              description: "Must be exactly one of: 'Plastic Waste', 'Illegal Dumping', 'Blocked Drainage', 'Air Pollution', 'Water Pollution', 'Deforestation', 'Burning Garbage', 'Construction Waste', 'Dead Animals'"
+              description: "Must be exactly one of: 'Plastic Waste', 'Illegal Dumping', 'Blocked Drainage', 'Air Pollution', 'Water Pollution', 'Deforestation', 'Burning Garbage', 'Construction Waste', 'Dead Animals', 'Tree Planting & Reforestation', 'Soil & Greenery Conservation', 'Cleanup & Waste Sorting', 'Water Management & Conservation', 'Community Composting & Organic Recycling'"
             },
             severity: {
               type: Type.INTEGER,
-              description: "A severity score ranking from 1 (minor) to 10 (disastrous/toxic)"
+              description: "For hazards, severity level from 1 to 10. For conservation, positive impact or scale score from 1 to 10."
             },
             confidence: {
               type: Type.INTEGER,
-              description: "Confidence percentage of our AI vision assessment, between 50 and 100"
+              description: "Confidence percentage of our AI assessment, between 50 and 100"
             },
             suggestedAction: {
               type: Type.STRING,
-              description: "Practical action steps to remove or mitigate this incident"
+              description: "Practical action steps to remove hazards OR nurturing/scaling steps to encourage and sustain the conservation effort"
             },
             impact: {
               type: Type.STRING,
-              description: "Ecological and public health consequences of leaving this unmanaged"
+              description: "Ecological consequences of the hazard OR the incredible positive biosphere benefits of this conservation activity"
             },
             authority: {
               type: Type.STRING,
-              description: "The specific division or sector of authorities should be notified (e.g. County Drainage Department, National Environmental Protection Authority)"
+              description: "The authority to notify for hazards, or the green trust/conservation group to register with for conservation"
             }
           },
           required: ["category", "severity", "confidence", "suggestedAction", "impact", "authority"]
@@ -118,7 +127,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       isMocked: true,
-      analysis: generateMockAnalysis()
+      analysis: generateMockAnalysis(optionalDescription)
     });
   }
 }
@@ -127,6 +136,51 @@ export async function POST(req: NextRequest) {
 function generateMockAnalysis(description = ""): any {
   const desc = description.toLowerCase();
   
+  // Checking positive conservation keywords first to reward and support tree planting and green space conservation
+  if (desc.includes("plant") || desc.includes("tree") || desc.includes("seedling") || desc.includes("afforest") || desc.includes("reforest") || desc.includes("canopy") || desc.includes("sapling") || desc.includes("forest conserving")) {
+    return {
+      category: "Tree Planting & Reforestation",
+      severity: desc.includes("many") || desc.includes("hundred") || desc.includes("group") ? 10 : 8,
+      confidence: 96,
+      suggestedAction: "Nurture weekly with clean water; apply organic compost mulch around base. Encourage neighborhood planting drives to restore local avian habitats.",
+      impact: "High carbon capture potential, cools regional urban heat islands, enriches groundwater tables, and restores native biodiversity.",
+      authority: "National Forest Service, Tree-Growers Guild, and Green Belt Movement"
+    };
+  }
+
+  if (desc.includes("compost") || desc.includes("mulch") || desc.includes("soil") || desc.includes("organic") || desc.includes("fertilizer") || desc.includes("garden")) {
+    return {
+      category: "Community Composting & Organic Recycling",
+      severity: 8,
+      confidence: 92,
+      suggestedAction: "Maintain an optimal carbon-to-nitrogen ratio (browns and greens) and aerate the pile weekly to facilitate microbial growth.",
+      impact: "Diverts organic kitchen garbage from high-methane landfills, captures soil nitrogen, and restores vital natural minerals without chemical fertilizers.",
+      authority: "Urban Agrarian Trust, Waste Less Association"
+    };
+  }
+
+  if (desc.includes("cleanup") || desc.includes("clean up") || desc.includes("beach") || desc.includes("swipe") || desc.includes("gather waste") || desc.includes("sort")) {
+    return {
+      category: "Cleanup & Waste Sorting",
+      severity: 9,
+      confidence: 95,
+      suggestedAction: "Bag materials by recyclability index; route plastic polymers directly to municipal circular economy partners.",
+      impact: "Immediate micro-plastics hazard reduction for sea-birds and local marine feeders; restores shoreline recreational values.",
+      authority: "Marine Ecology Shield and Local Circular Economy Hubs"
+    };
+  }
+
+  if (desc.includes("rainwater") || desc.includes("harvest") || desc.includes("drip") || desc.includes("conserve water") || desc.includes("irrigation")) {
+    return {
+      category: "Water Management & Conservation",
+      severity: 8,
+      confidence: 91,
+      suggestedAction: "Deploy bioswales and physical storage tanks to filter silt and capture stormwater surface-runs.",
+      impact: "Reduces flash flood soil erosion and provides persistent off-grid water reservoirs for hot periods.",
+      authority: "Water Resources Management Authority (WARMA)"
+    };
+  }
+
   if (desc.includes("water") || desc.includes("river") || desc.includes("drain") || desc.includes("sewer") || desc.includes("creek")) {
     return {
       category: desc.includes("drain") ? "Blocked Drainage" : "Water Pollution",
@@ -144,19 +198,8 @@ function generateMockAnalysis(description = ""): any {
       severity: 9,
       confidence: 97,
       suggestedAction: "Enforce local backyard smoke-free clean-air acts; dispatch fire inspectors to test for plastics burning and particulates.",
-      impact: "Releases dangerous carcinogens, high PM2.5 levels, and toxic black carbon, causing extreme immediate breath distress to surrounding residences.",
+      impact: "Releases dangerous carcinogens, high PM2.5 levels, and toxic black carbon, causing immediate breath distress to surrounding residences.",
       authority: "Environmental Protection Agency Air Quality Division and Fire Brigade"
-    };
-  }
-
-  if (desc.includes("tree") || desc.includes("cut") || desc.includes("forest") || desc.includes("logging")) {
-    return {
-      category: "Deforestation",
-      severity: 8,
-      confidence: 93,
-      suggestedAction: "Establish immediate logging boundaries restrictions; assign forest conservation rangers and levy heavy fines.",
-      impact: "Aggravates soil erosion, destroys critical shade canopy, and wipes out carbon-sequestering indigenous floral biome.",
-      authority: "National Forest Service Rangers and Conservancy Boards"
     };
   }
 

@@ -173,15 +173,28 @@ export async function POST(req: NextRequest) {
 
     db.reports.push(newReport);
 
-    // Initial alert points! Getting first points for submitting a new environmental issue. Let's award 10 points
-    updatePointsForUser(user.id, 10, db);
+    // Check if the category belongs to positive environmental conservation
+    const conservationCategories = [
+      "Tree Planting & Reforestation", 
+      "Soil & Greenery Conservation", 
+      "Cleanup & Waste Sorting", 
+      "Water Management & Conservation", 
+      "Community Composting & Organic Recycling"
+    ];
+    const isConservation = conservationCategories.includes(category);
+    const pointsAwarded = isConservation ? 25 : 10;
+
+    // Award points
+    updatePointsForUser(user.id, pointsAwarded, db);
 
     // Create system notification for submission
     db.notifications.push({
       id: "notif-" + Math.random().toString(36).substring(2, 11),
       userId: user.id,
-      title: "Pollution Alert Registered 🎯",
-      body: `Your anonymous report of "${category}" in ${city} has been added to the public feed. You received 10 points!`,
+      title: isConservation ? "Conservation Action Registered 🌱" : "Pollution Alert Registered 🎯",
+      body: isConservation 
+        ? `Your anonymous active conservation log of "${category}" in ${city} has been added to the feed. You earned a direct +25 points for restoring our environment!`
+        : `Your anonymous report of "${category}" in ${city} has been added to the public feed. You received 10 points!`,
       type: "status",
       read: false,
       createdAt: new Date().toISOString()
@@ -192,8 +205,10 @@ export async function POST(req: NextRequest) {
       db.notifications.push({
         id: "notif-" + Math.random().toString(36).substring(2, 11),
         userId: user.id,
-        title: "AI Analysis Complete ⚡",
-        body: `EcoWatch AI processed your image! Confirmed ${category} with a severity of ${newReport.aiDetails?.severity}/10.`,
+        title: isConservation ? "AI Eco-Impact Analysis ⚡" : "AI Hazard Analysis Complete ⚡",
+        body: isConservation
+          ? `EcoWatch AI verified your action! Awarded an Eco-Restoration Score of ${newReport.aiDetails?.severity}/10 for excellent active biosphere stewardship.`
+          : `EcoWatch AI processed your image! Confirmed ${category} with a severity of ${newReport.aiDetails?.severity}/10.`,
         type: "ai",
         read: false,
         createdAt: new Date().toISOString()

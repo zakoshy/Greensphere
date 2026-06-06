@@ -331,6 +331,92 @@ const INITIAL_REPORTS: Report[] = [
     ],
     flagged: false,
     createdAt: '2026-05-18T10:15:00Z'
+  },
+  {
+    id: 'report-4',
+    userId: 'user-reporter-1',
+    anonymousName: 'Anonymous Reporter #A2938',
+    image: 'https://picsum.photos/seed/saplings/800/600',
+    description: 'Planted 40 indigenous saplings along the degraded riverbank to stabilize the soil and prevent heavy rain soil erosion. Let’s protect our riverways!',
+    category: 'Tree Planting & Reforestation',
+    country: 'Kenya',
+    city: 'Nairobi',
+    address: 'Nairobi Riverbank Reclamation Sector 3',
+    latitude: -1.2850,
+    longitude: 36.8120,
+    date: '2026-06-05',
+    severity: 10, // Max impact for tree planting!
+    aiVerified: true,
+    aiDetails: {
+      severity: 10,
+      suggestedAction: 'Water twice a week during dry season; apply nitrogen-rich organic compost and guard rails against local livestock.',
+      impact: 'Restores crucial riparian root framework, controls downstream soil erosion, and absorbs atmospheric carbon.',
+      authority: 'National Forest Service & Green Belt Movement',
+      confidence: 97
+    },
+    likes: ['user-reporter-2', 'user-admin'],
+    bookmarks: ['user-reporter-2'],
+    comments: [
+      {
+        id: 'comment-4',
+        userId: 'user-reporter-2',
+        anonymousName: 'Anonymous Reporter #B9912',
+        text: 'This is beautiful! I want to join you next weekend to plant more trees.',
+        createdAt: '2026-06-05T10:00:00Z'
+      }
+    ],
+    shares: 15,
+    status: 'Resolved', // Use Resolved as "Succeeded/Thriving"
+    authority: 'Green Belt Movement',
+    timeline: [
+      { status: 'Pending', notes: 'Active tree planting log submitted and verified.', date: '2026-06-05T08:00:00Z' },
+      { status: 'Resolved', notes: 'Action complete. Approved as high-value community reclamation. 25 points credited to reporter!', date: '2026-06-05T09:00:00Z' }
+    ],
+    flagged: false,
+    createdAt: '2026-06-05T08:00:00Z'
+  },
+  {
+    id: 'report-5',
+    userId: 'user-reporter-2',
+    anonymousName: 'Anonymous Reporter #B9912',
+    image: 'https://picsum.photos/seed/cleanupbeach/800/600',
+    description: 'We organized a volunteer beach sweep. We collected and sorted 15 heavy sacks of plastic bottle caps and fishing nets!',
+    category: 'Cleanup & Waste Sorting',
+    country: 'Kenya',
+    city: 'Mombasa',
+    address: 'Nyali Beach Coastline Sector A',
+    latitude: -4.0320,
+    longitude: 39.6950,
+    date: '2026-06-03',
+    severity: 9,
+    aiVerified: true,
+    aiDetails: {
+      severity: 9,
+      suggestedAction: 'Coordinate transport with local plastic circular recyclers; set up public waste classification bins.',
+      impact: 'Reduces direct micro-plastics choking risks for marine fauna, enhances beach biome aesthetic value.',
+      authority: 'Mombasa Sanitation & Coastal Protection Board',
+      confidence: 96
+    },
+    likes: ['user-reporter-1'],
+    bookmarks: ['user-reporter-1'],
+    comments: [
+      {
+        id: 'comment-5',
+        userId: 'user-reporter-1',
+        anonymousName: 'Anonymous Reporter #A2938',
+        text: 'Clean beaches make a healthy ocean reef! Outstanding initiative.',
+        createdAt: '2026-06-03T17:00:00Z'
+      }
+    ],
+    shares: 22,
+    status: 'Resolved',
+    authority: 'Coastal Protection Board',
+    timeline: [
+      { status: 'Pending', notes: 'Sacks collected and stored for transport.', date: '2026-06-03T14:00:00Z' },
+      { status: 'Resolved', notes: 'Plastic sorted and picked up by EcoCycle Solutions recyclers.', date: '2026-06-03T18:00:00Z' }
+    ],
+    flagged: false,
+    createdAt: '2026-06-03T14:00:00Z'
   }
 ];
 
